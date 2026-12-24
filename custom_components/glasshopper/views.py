@@ -21,6 +21,25 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
+def _resolve_target(tpl_path: Path, index_path: Path, rel: str) -> Path | None:
+    """Resolve the file to serve, or None for a 404; raise PermissionError on traversal.
+
+    Runs in an executor: Path.resolve()/is_file() hit the filesystem and must
+    not block the event loop (called once per asset on every dashboard load).
+    """
+    target = (tpl_path / rel).resolve()
+    try:
+        target.relative_to(tpl_path.resolve())
+    except ValueError as exc:
+        raise PermissionError from exc
+    if target.is_file():
+        return target
+    # SPA fallback: unknown paths return index.html so the client router handles them.
+    if index_path.is_file():
+        return index_path
+    return None
+
+
 class StandaloneDashboardView(HomeAssistantView):
     """Serve template index.html and assets at /custom-dashboard/<slug>[/<path>].
 
@@ -71,21 +90,18 @@ class StandaloneDashboardView(HomeAssistantView):
                 raise web.HTTPUnauthorized()
 
         rel = path or FRONTEND_INDEX
-        # Reject path traversal.
+        # Reject path traversal (cheap in-memory check, before touching the fs).
         if ".." in rel.split("/"):
             raise web.HTTPForbidden()
 
-        target = (tpl.path / rel).resolve()
         try:
-            target.relative_to(tpl.path.resolve())
-        except ValueError:
+            target = await self.hass.async_add_executor_job(
+                _resolve_target, tpl.path, tpl.index_path, rel
+            )
+        except PermissionError:
             raise web.HTTPForbidden()
-
-        if not target.is_file():
-            # SPA fallback: unknown paths return index.html so client router can handle them.
-            target = tpl.index_path
-            if not target.is_file():
-                raise web.HTTPNotFound()
+        if target is None:
+            raise web.HTTPNotFound()
 
         content_type, _ = mimetypes.guess_type(str(target))
         return web.FileResponse(
