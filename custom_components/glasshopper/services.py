@@ -166,9 +166,9 @@ async def _install_from_bytes(
     Returns the resolved template id.
     """
     registry: TemplateRegistry = hass.data[DOMAIN][DATA_REGISTRY]
-    registry.ensure_root()
 
     def _do_extract() -> str:
+        registry.ensure_root()  # mkdir: keep off the event loop
         with tempfile.TemporaryDirectory(prefix="glasshopper_") as tmp:
             tmp_path = Path(tmp)
             _safe_extract(zip_bytes, tmp_path)

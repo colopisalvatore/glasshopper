@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Fixed (0.4.6)
+- `StandaloneDashboardView` no longer runs file I/O on the event loop: path resolution, the traversal check and the `is_file` lookups move into a single executor helper (`_resolve_target`), run via `async_add_executor_job`. Previously every dashboard page and asset request did these synchronously, stalling the whole Home Assistant loop on slow storage. Reported by @frenck during HACS review.
+- `_install_from_bytes` calls `registry.ensure_root()` (a `mkdir`) inside the executor job instead of on the event loop, so template installs (service, WebSocket and upload) no longer block the loop.
+
 ### Security (0.4.5)
 - The `install_template`, `reload_templates` and `remove_template` services now require an **administrator**, matching the admin gate already enforced on the equivalent WebSocket commands (`glasshopper/templates/*`) and the upload endpoint. Previously any logged-in Home Assistant user — not just admins — could install a template from an arbitrary URL or delete a dashboard directory. Reported by @frenck during HACS review.
 
