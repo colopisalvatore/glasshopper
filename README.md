@@ -106,14 +106,14 @@ function Temperature() {
 
 ## Multi-dashboard
 
-Each ConfigEntry registers one panel. Add as many as you want from the HA UI — each with its own URL slug, sidebar title, icon, and admin-only flag. All entries share the same bundle (you ship one React app that decides what to render based on `window.location.pathname`).
+A single hub config entry holds all your dashboards. Create as many as you want from the **Glasshopper Manager** sidebar panel — each with its own URL slug, sidebar title, icon, and per-dashboard `public` flag. They share one bundle (you ship one React app that decides what to render based on `window.location.pathname`). Legacy per-dashboard config entries are migrated into the hub store automatically on upgrade.
 
 ## Status
 
 | Capability                                | State |
 | ----------------------------------------- | ----- |
 | Iframe panel registration (Python)        | ✅    |
-| Multi-dashboard ConfigFlow + OptionsFlow  | ✅    |
+| Hub entry + Manager panel (dashboards)    | ✅    |
 | Standalone `/custom-dashboard/<slug>/`    | ✅    |
 | Multi-template registry + install service | ✅    |
 | `useEntity` / `useService` / `useHistory` | ✅    |
@@ -124,7 +124,7 @@ Each ConfigEntry registers one panel. Add as many as you want from the HA UI —
 | Landing page (separate `glasshopper-web`) | ✅    |
 | Template library + registry schema        | ✅    |
 | HACS custom repository                    | ✅    |
-| HACS default repository submission        | ⏳    |
+| HACS default repository                   | ✅    |
 
 ## Contributing
 

@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Docs (0.4.7)
+- README "Multi-dashboard" section and status table rewritten for the hub model: dashboards are created from the Glasshopper Manager panel (not one config entry per panel from the integrations screen), legacy entries migrate automatically. Flagged by @frenck when approving the HACS submission. Marked "HACS default repository" done — glasshopper was merged into the HACS default list on 2026-12-28.
+
 ### Fixed (0.4.6)
 - `StandaloneDashboardView` no longer runs file I/O on the event loop: path resolution, the traversal check and the `is_file` lookups move into a single executor helper (`_resolve_target`), run via `async_add_executor_job`. Previously every dashboard page and asset request did these synchronously, stalling the whole Home Assistant loop on slow storage. Reported by @frenck during HACS review.
 - `_install_from_bytes` calls `registry.ensure_root()` (a `mkdir`) inside the executor job instead of on the event loop, so template installs (service, WebSocket and upload) no longer block the loop.
